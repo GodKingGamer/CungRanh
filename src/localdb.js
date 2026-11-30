@@ -14,7 +14,7 @@ function makeLocalDb(){
     return {id:lastSeg(p),path:p,
       get:function(){return Promise.resolve(docSnap(p))},
       set:function(d){store[p]=clone(d);save();later(notify);return Promise.resolve()},
-      update:function(d){if(!Object.prototype.hasOwnProperty.call(store,p))return Promise.reject(new Error("not-found"));store[p]=Object.assign({},store[p],clone(d));save();later(notify);return Promise.resolve()},
+      update:function(d){if(!Object.prototype.hasOwnProperty.call(store,p))return Promise.reject(new Error("not-found"));var cur=Object.assign({},store[p]),nd=clone(d);Object.keys(nd).forEach(function(k){var i=k.indexOf(".");if(i>0){var a0=k.slice(0,i),b0=k.slice(i+1);var o=Object.assign({},cur[a0]);o[b0]=nd[k];cur[a0]=o}else cur[k]=nd[k]});store[p]=cur;save();later(notify);return Promise.resolve()},
       delete:function(){delete store[p];save();later(notify);return Promise.resolve()},
       onSnapshot:function(next){var s={fire:function(){next(docSnap(p))}};subs.push(s);later(s.fire);return function(){subs=subs.filter(function(x){return x!==s})}}};
   }
