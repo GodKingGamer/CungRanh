@@ -401,7 +401,7 @@ h1{font-weight:700}
   <div id="banner" class="banner" hidden></div>
   <div id="view"></div>
   <footer class="ver"><button id="sync" class="linkbtn" type="button">Đồng bộ giữa các thiết bị</button><button id="install" class="linkbtn" type="button">Cài app lên điện thoại</button>
-  <p id="verline">Những người quá rảnh · Bản 14 · 30/11/2026 · Người tạo: Hoàng Trung Đức</p></footer>
+  <p id="verline">Những người quá rảnh · Bản 15 · 30/11/2026 · Người tạo: Hoàng Trung Đức</p></footer>
 </div>
 <div id="toast" class="toast" role="status" hidden><span>Đã có bản mới.</span> <button id="toast-reload" class="btn sm" type="button">Tải lại</button></div>
 
@@ -490,7 +490,12 @@ var DAYS=[],DAYMAP={},LAST=new Date(today0.getFullYear()+1,11,31);
 for(var dd=start;dd<=LAST;dd=addDays(dd,1)){var o={key:iso(dd),date:dd,we:(dd.getDay()===0||dd.getDay()===6),past:dd<today0};DAYS.push(o);DAYMAP[o.key]=o}
 var MONTHS_MIN=today0.getFullYear()*12+today0.getMonth(),MONTHS_MAX=LAST.getFullYear()*12+11;
 function dayInfo(date){var k=iso(date);return DAYMAP[k]||{key:k,date:date,we:date.getDay()===0||date.getDay()===6,past:date<today0}}
-function viewMonth(gid){var v=S.vm[gid];if(!v)v=S.vm[gid]={y:today0.getFullYear(),m:today0.getMonth()};return v}
+function defaultMonth(){
+  var y=today0.getFullYear(),m=today0.getMonth(),left=new Date(y,m+1,0).getDate()-today0.getDate()+1;
+  if(left<=7){var n=Math.min(y*12+m+1,MONTHS_MAX);return {y:Math.floor(n/12),m:n%12}}
+  return {y:y,m:m};
+}
+function viewMonth(gid){var v=S.vm[gid];if(!v)v=S.vm[gid]=defaultMonth();return v}
 function moveMonth(gid,delta){var v=viewMonth(gid),n=v.y*12+v.m+delta;n=Math.max(MONTHS_MIN,Math.min(MONTHS_MAX,n));S.vm[gid]={y:Math.floor(n/12),m:n%12};schedule()}
 
 /* ---------- state ---------- */
@@ -1090,7 +1095,7 @@ function navBar(gid,v){
     h("h3",{class:"month grow",role:"status","aria-live":"polite","data-no-tr":"1",text:"Tháng "+(v.m+1)+", "+v.y}),
     mk("›","Tháng sau",1,"nav-nm",idx>=MONTHS_MAX),
     mk("»","Năm sau",12,"nav-ny",idx>=MONTHS_MAX),
-    idx!==MONTHS_MIN?h("button",{class:"btn sm",type:"button","data-k":"nav-today",onclick:function(){S.vm[gid]=null;schedule()},text:"Hôm nay"}):null);
+    idx!==MONTHS_MIN?h("button",{class:"btn sm",type:"button","data-k":"nav-today",onclick:function(){S.vm[gid]={y:today0.getFullYear(),m:today0.getMonth()};schedule()},text:"Hôm nay"}):null);
 }
 function dayCell(gid,d,edit,m,list,N,bestKeys,fm){
   var dots=null,pc=-1;
